@@ -39,9 +39,11 @@ sysctl fs.file-max
 
 ## Подготовка рабочей директории
 
-Создаем папку под конфиги SonarQube.
+Создаем папку под конфиги SonarQube и переходим в нее.
 ```bash
 mkdir -p /k3s-1c-ci/sonarqube
+```
+```bash
 cd /k3s-1c-ci/sonarqube
 ```
 
@@ -219,10 +221,13 @@ helm search repo sonarqube/sonarqube
 Выполняем установку
 ```bash
 helm upgrade --install sonarqube sonarqube/sonarqube \
+  --version 2025.5.0 \
   --namespace sonarqube \
   -f sonarqube-values.yaml \
   --timeout 20m
 ```
+> В команде зашита версия чарта 2025.5.0, под версию sonarqube выбранную для работы с branch-plugin.
+> При повышении версии самого сонара, версию чарта тоже нужно будет поднимать.
 
 <details>
 <summary>⚠️ Ошибка Error: Kubernetes cluster unreachable</summary>
