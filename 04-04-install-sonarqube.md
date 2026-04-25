@@ -115,6 +115,13 @@ postgresql:
     enabled: true
     storageClass: "local-path"
     size: 20Gi
+  resources:
+    requests:
+      cpu: "500m"
+      memory: "1Gi"
+    limits:
+      cpu: "2"
+      memory: "4Gi"
 
 resources:
   requests:
@@ -197,6 +204,7 @@ extraInitContainers:
 - `community.enabled: true` - обязательный флаг установки Community Build.
 - `persistence.enabled` - включает создание постоянного тома (PVC) для хранения установленных плагинов и индексов Elasticsearch. Без этого после перезагрузки пода SonarQube начнет долгую переиндексацию.
 - `postgresql.enabled` - явно указываем развертывание PostgreSQL.
+- `postgresql.resources` - это ресурсы PostgreSQL
 - `resources.limits.memory` - ограничивает потребление оперативной памяти контейнером.
 - `monitoringPasscodeSecretName/Key` - пароль, который используется для безопасного доступа и взаимодействия с внутренними метриками и API SonarQube из внешних систем мониторинга.
 - `initSysctl.enabled` и `initFs.enabled` - запуск Pod в Restricted (ограниченных) пространствах имен без использования привилегированного режима (Root/Privileged).

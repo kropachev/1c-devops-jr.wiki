@@ -30,6 +30,8 @@ K3s поддерживает декларативную конфигурацию
 
 ```bash
 sudo mkdir -p /etc/rancher/k3s
+```
+```bash
 sudo nano /etc/rancher/k3s/config.yaml
 ```
 
@@ -68,3 +70,52 @@ kubectl get nodes
 ```
 
 Если отображается node со статусом `Ready`, значит kubectl успешно подключился к кластеру.
+
+## Настройка swap (опционально, но полезно для homelab без резиновых ресурсов)
+
+Меняем файл конфигурации K3s:
+```bash
+sudo nano /etc/rancher/k3s/config.yaml
+```
+
+Добавляем параметры:
+```yaml
+kubelet-arg:
+  - "fail-swap-on=false"
+```
+- `fail-swap-on=false` - kubelet сможет работать на swap-enabled node
+
+Создаем kubelet drop-in (файлик с дополнительными настройками) для swap
+
+Создаем каталог
+```bash
+sudo mkdir -p /var/lib/rancher/k3s/agent/etc/kubelet.conf.d
+```
+
+И создаем файл
+```bash
+sudo nano /var/lib/rancher/k3s/agent/etc/kubelet.conf.d/10-swap.conf
+```
+```yaml
+apiVersion: kubelet.config.k8s.io/v1beta1
+kind: KubeletConfiguration
+failSwapOn: false
+memorySwap:
+  swapBehavior: LimitedSwap
+```
+
+- `failSwapOn: false` - kubelet не будет отказываться запускаться при включенном swap
+- `memorySwap.swapBehavior: LimitedSwap` - workload смогут использовать swap (по умолчанию стоит NoSwap)
+
+Перезапускаем k3s
+```bash
+sudo systemctl restart k3s
+sudo systemctl status k3s
+```
+
+Проверяем
+```bash
+kubectl get nodes
+```
+
+Нода в статусе реди - значит ничего не сломали.
